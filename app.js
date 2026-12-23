@@ -30,7 +30,7 @@ function filtrados() {
     && q.every(w => norm([c.nombre, c.color, COLOR[c.color]?.[2], TIPO[c.tipo]?.[1], c.serie, c.frase, c.notas, "nº" + c.n, c.n].join(" ")).includes(w)));
   return r.sort(F.orden === "az" ? (a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }) : F.orden === "nuevo" ? (a, b) => (b.creado || 0) - (a.creado || 0) || b.n - a.n : (a, b) => a.n - b.n);
 }
-const cromo = c => `<a class="cromo" href="#${c.id}" style="--f:${fondo(c)}"><span class="n">${c.sec === "deseo" ? "&nbsp;" : c.n}</span><span class="cs">${!c.conf && c.sec !== "deseo" ? '<span class="cora mis" title="Modelo por confirmar">?</span>' : ""}${c.favTeo ? '<span class="cora teo" title="Favorito de Teo">T</span>' : ""}${c.favNico ? '<span class="cora nico" title="Favorito de Nico">N</span>' : ""}</span><span class="fig">${mini(c)}</span><span class="nom">${esc(c.nombre)}</span></a>`;
+const cromo = c => `<a class="cromo" href="#${c.id}" style="--f:${fondo(c)}">${c.sec === "deseo" ? "" : `<span class="n">${c.n}</span>`}<span class="cs">${!c.conf && c.sec !== "deseo" ? '<span class="cora mis" title="Modelo por confirmar">?</span>' : ""}</span><span class="fig">${mini(c)}<span class="cs">${c.favTeo ? '<span class="cora teo" title="Favorito de Teo">T</span>' : ""}${c.favNico ? '<span class="cora nico" title="Favorito de Nico">N</span>' : ""}</span></span><span class="nom">${esc(c.nombre)}</span></a>`;
 const chip = (k, v, t) => `<button class="chip" data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
 
 function garaje() {
@@ -120,7 +120,7 @@ function abrirForm(c, pre = {}) {
   <span class="l" style="margin-top:8px">Fotos</span><div class="fotos" id="fs"></div>
   <label class="sw" style="margin-top:12px"><input type="checkbox" id="qf" checked>Hacer pegatina para la portada</label><p class="nota">En la ficha la foto sale entera, con su fondo. La pegatina queda mejor con el coche solo, sobre una mesa lisa y con luz.</p>
   <label class="l" for="i-nombre">Nombre</label><input type="text" id="i-nombre" value="${esc(v.nombre)}" placeholder="Mira debajo del coche" autocomplete="off">
-  <label class="sw"><input type="checkbox" id="i-conf" ${v.conf ? "checked" : ""}>El nombre es seguro</label>
+  <label class="sw"><input type="checkbox" id="i-conf" ${v.conf ? "checked" : ""}>Sabemos seguro qué modelo es</label><p class="nota" style="margin:0">Si lo dejas sin marcar, el coche lleva un «?» y sale una misión de detectives en su ficha para averiguarlo.</p>
   <span class="l">¿Dónde va?</span><div class="ops">${Object.entries(SEC).map(([k, t]) => ch("sec", k, t)).join("")}${ch("sec", "deseo", "Deseos")}</div>
   <span class="l">Color</span><div class="ops">${Object.entries(COLOR).map(([k, t]) => `<button type="button" class="bola" style="--c:${t[0]}" data-c="color" data-x="${k}" aria-label="${t[2]}" aria-pressed="${v.color === k}"></button>`).join("")}</div>
   <span class="l">Tipo</span><div class="ops">${Object.entries(TIPO).map(([k, t]) => ch("tipo", k, `<i>${t[0]}</i>${t[1]}`)).join("")}</div>

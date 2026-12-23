@@ -1,4 +1,4 @@
-# Catálogo de Hot Wheels de Teo y Nico
+# Catálogo Hot Wheels de Teo y Nico
 
 App web instalable (PWA) en HTML, CSS y JavaScript, sin compilación.
 
