@@ -31,27 +31,38 @@ function filtrados() {
   return r.sort(F.orden === "az" ? (a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }) : F.orden === "nuevo" ? (a, b) => (b.creado || 0) - (a.creado || 0) || b.n - a.n : (a, b) => a.n - b.n);
 }
 const cromo = c => `<a class="cromo" href="#${c.id}" style="--f:${fondo(c)}">${c.sec === "deseo" ? "" : `<span class="n">${c.n}</span>`}<span class="cs">${!c.conf && c.sec !== "deseo" ? '<span class="cora mis" title="Modelo por confirmar">?</span>' : ""}</span><span class="fig">${mini(c)}<span class="cs">${c.favTeo ? '<span class="cora teo" title="Favorito de Teo">T</span>' : ""}${c.favNico ? '<span class="cora nico" title="Favorito de Nico">N</span>' : ""}</span></span><span class="nom">${esc(c.nombre)}</span></a>`;
+const favs = () => bot("fav", "Teo", "<i>❤️</i>Teo") + bot("fav", "Nico", "<i>💙</i>Nico"), tipos = () => Object.entries(TIPO).map(([k, t]) => bot("tipo", k, `<i>${t[0]}</i>${t[1]}`)).join("");
+const bolas = () => Object.entries(COLOR).map(([k, t]) => `<button class="bola" style="--c:${t[0]}" data-k="color" data-x="${k}" aria-label="${t[2]}" aria-pressed="${F.color === k}"></button>`).join("");
+function pulsa(b) { const k = b.dataset.k; F[k] = F[k] === b.dataset.x ? "" : b.dataset.x; marca(); }
+function marca() { $$("[data-k]").forEach(o => o.setAttribute("aria-pressed", F[o.dataset.k] === o.dataset.x)); lista(); }
+function verFiltros() {
+  dlg.innerHTML = `<h2>Filtros</h2><h3>Favoritos</h3><div class="filtros">${favs()}</div><h3>Tipo</h3><div class="filtros">${tipos()}</div><h3>Color</h3><div class="filtros">${bolas()}</div><h3>Por descubrir</h3><div class="filtros">${bot("fav", "misterio", "<i>🔎</i>Misteriosos")}</div><button class="btn w" id="vF" style="margin-top:22px"></button><button class="btn fan w" id="nF">Quitar filtros</button>`;
+  const cuenta = () => { const n = filtrados().length; $("#vF").textContent = n ? `Ver ${n === 1 ? "1 coche" : n + " coches"}` : "No hay ninguno así"; };
+  $$("[data-k]", dlg).forEach(b => b.onclick = () => { pulsa(b); cuenta(); });
+  $("#nF").onclick = () => { F.tipo = F.color = F.fav = ""; marca(); cuenta(); };
+  $("#vF").onclick = () => dlg.close(); cuenta(); dlg.showModal(); dlg.scrollTop = 0;
+}
+const chip = (k, v, t) => `<button class="chip" data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
 const bot = (k, v, t) => `<button data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
 
 function garaje() {
   const g = enGaraje(), cu = s => g.filter(c => c.sec === s).length;
   main.innerHTML = `<div class="barra"><div class="wrap"><label class="busca">${IC.lupa}<input id="q" type="search" placeholder="Buscar un coche" aria-label="Buscar un coche" value="${esc(F.q)}" enterkeyhint="search" autocomplete="off"></label>
-  <div class="secs" role="group" aria-label="Sección">${bot("sec", "", `<b>${g.length}</b>Todos`)}${Object.entries(SEC).map(([k, t]) => bot("sec", k, `<b>${cu(k)}</b>${t}`)).join("")}</div></div></div>
-  <div class="wrap"><div class="fila filtros" role="group" aria-label="Filtros">${bot("fav", "Teo", "<i>❤️</i>Teo")}${bot("fav", "Nico", "<i>💙</i>Nico")}${Object.entries(TIPO).map(([k, t]) => bot("tipo", k, `<i>${t[0]}</i>${t[1]}`)).join("")}${bot("fav", "misterio", "<i>🔎</i>Misteriosos")}</div>
-  <div class="fila">${Object.entries(COLOR).map(([k, t]) => `<button class="bola" style="--c:${t[0]}" data-k="color" data-x="${k}" aria-label="${t[2]}" aria-pressed="${F.color === k}"></button>`).join("")}</div>
+  <div class="fila" id="f1" role="group" aria-label="Sección">${chip("sec", "", `Todos <b>${g.length}</b>`)}${Object.entries(SEC).map(([k, t]) => chip("sec", k, `${t} <b>${cu(k)}</b>`)).join("")}</div></div></div>
+  <div class="wrap"><div class="caja"><div class="filtros" role="group" aria-label="Filtros rápidos">${favs()}<span class="ra"></span>${tipos()}</div><button id="bF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h9M18 18h3"/><circle cx="15" cy="6" r="2.600"/><circle cx="9" cy="12" r="2.600"/><circle cx="15" cy="18" r="2.600"/></svg>Filtros<b hidden></b></button></div>
+  <div class="colores"><span>Color:</span><div class="fila">${bolas()}</div></div>
   <div class="cuenta"><h2 id="cu"></h2><select id="ord" aria-label="Ordenar"><option value="n">Por número</option><option value="az">De la A a la Z</option><option value="nuevo">Últimos añadidos</option></select></div>
   <div id="lista"></div></div>`;
   $("#ord").value = F.orden;
   $("#ord").onchange = e => { F.orden = e.target.value; pref.set("orden", F.orden); lista(); };
   $("#q").oninput = e => { F.q = e.target.value; lista(); };
-  $$("[data-k]", main).forEach(b => b.onclick = () => {
-    const k = b.dataset.k; F[k] = F[k] === b.dataset.x ? "" : b.dataset.x;
-    $$(`[data-k=${k}]`, main).forEach(o => o.setAttribute("aria-pressed", F[k] === o.dataset.x)); lista();
-  });
+  $$("[data-k]", main).forEach(b => b.onclick = () => pulsa(b));
+  $("#bF").onclick = verFiltros;
   lista();
 }
 function lista() {
   const r = filtrados(); if (!$("#lista")) return;
+  const nf = [F.tipo, F.color, F.fav].filter(Boolean).length, bn = $("#bF b"); bn.textContent = nf; bn.hidden = !nf;
   $("#cu").textContent = r.length === 1 ? "1 coche" : `${r.length} coches`;
   if (r.length) return $("#lista").innerHTML = `<div class="reja">${r.map(cromo).join("")}</div>`;
   $("#lista").innerHTML = F.q.trim() ? `<div class="vacio"><h2>¡Este no lo tenemos!</h2><p>No hay ningún «${esc(F.q)}» en el garaje.</p><button class="btn" id="aD">Apuntarlo en Deseos</button></div>` : `<div class="vacio"><h2>Aquí no hay coches</h2><p>Prueba a quitar algún filtro.</p><button class="btn sol" id="qF">Ver todos</button></div>`;
@@ -191,7 +202,7 @@ function elegir(c1) {
   let j = 0;
   const pinta = () => {
     main.innerHTML = `<div class="wrap" style="padding-top:16px"><h2 style="font-size:32px">¿Quién corre?</h2><div class="elige">${par.map((c, i) => `<button data-j="${i}" aria-pressed="${j === i}"><b>${i ? "Nico" : "Teo"}</b>${mini(c)}<span>${esc(c.nombre)}</span></button>`).join("")}</div>
-    <div style="display:grid;gap:10px"><button class="btn w" id="ya">${IC.bandera}¡Empezar!</button><button class="btn sol w" id="az">Elegir al azar</button></div>
+    <div style="display:grid;gap:10px"><button class="btn w" id="ya">${IC.bandera}¡Empezar!</button><button class="btn bl w" id="az">Elegir al azar</button></div>
     <h2 style="font-size:24px;margin:24px 0 12px">Coche de ${j ? "Nico" : "Teo"}</h2><div class="reja" id="rj">${L.map(c => cromo(c).replace(/^<a (.*?)href="#(.*?)"/, '<a role="button" tabindex="0" $1data-id="$2"')).join("")}</div></div>`;
     $$("[data-j]", main).forEach(b => b.onclick = () => { j = +b.dataset.j; pinta(); });
     $("#az").onclick = () => { const m = mezcla(L); par = [m[0], m[1]]; pinta(); };
@@ -254,7 +265,7 @@ const pintaYo = () => $("#btnYo").textContent = (pref.get("quien") || "?")[0];
 function ajustes(primera) {
   const q = pref.get("quien"), ios = /iPhone|iPad/.test(navigator.userAgent), puesta = matchMedia("(display-mode:standalone)").matches || navigator.standalone;
   dlg.innerHTML = `<h2>¿Quién eres?</h2><p>Así sabremos quién añade cada coche.</p><div class="ops form" style="min-height:0">${GENTE.map(g => `<button class="chip" data-g="${g}" aria-pressed="${g === q}">${g}</button>`).join("")}</div>
-  ${puesta ? "" : `<h2 style="margin-top:26px">Instalar en el móvil</h2>${ios ? "<p>En Safari, toca Compartir y después «Añadir a pantalla de inicio».</p>" : instalar ? '<button class="btn sol w" id="ins">Instalar la app</button>' : "<p>En Android, abre el menú de Chrome y toca «Instalar aplicación». En iPhone, en Safari: Compartir y «Añadir a pantalla de inicio».</p>"}`}
+  ${puesta ? "" : `<h2 style="margin-top:26px">Instalar en el móvil</h2>${ios ? "<p>En Safari, toca Compartir y después «Añadir a pantalla de inicio».</p>" : instalar ? '<button class="btn tin w" id="ins">Instalar la app</button>' : "<p>En Android, abre el menú de Chrome y toca «Instalar aplicación». En iPhone, en Safari: Compartir y «Añadir a pantalla de inicio».</p>"}`}
   ${D.compartido ? "" : '<p class="nota" style="margin-top:22px">Modo de prueba: los cambios se guardan solo en este móvil.</p>'}<button class="btn w" id="li">Listo</button>`;
   $$("[data-g]", dlg).forEach(b => b.onclick = () => { pref.set("quien", b.dataset.g); pintaYo(); $$("[data-g]", dlg).forEach(o => o.setAttribute("aria-pressed", o === b)); });
   $("#ins") && ($("#ins").onclick = () => { instalar.prompt(); instalar = null; });
@@ -284,9 +295,9 @@ function ruta() {
   if (dlg.open && !$("#fc")) dlg.close();
   if (VISTAS[h]) {
     const venia = abierta; previa = h; form = null; if (capa.classList.contains("on")) cerrarCapa();
-    if (!venia || vista !== h) { if (vista !== h || !main.innerHTML) { vista = h; VISTAS[h](); scrollTo(0, h === "garaje" ? yGar : 0); } }
+    if (!venia || vista !== h) { if (vista !== h || !main.innerHTML) { vista = h; document.body.dataset.v = h; VISTAS[h](); scrollTo(0, h === "garaje" ? yGar : 0); } }
     $$("#nav a").forEach(a => a.dataset.v === h ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  } else if (uno(h)) { if (!main.innerHTML) { vista = previa; VISTAS[previa](); } form = null; ficha(h); }
+  } else if (uno(h)) { if (!main.innerHTML) { vista = previa; document.body.dataset.v = previa; VISTAS[previa](); } form = null; ficha(h); }
   else if (cs.length) location.hash = "garaje";
 }
 addEventListener("scroll", () => { if (vista === "garaje" && !capa.classList.contains("on")) yGar = scrollY; }, { passive: true });
