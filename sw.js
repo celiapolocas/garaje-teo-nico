@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra sin internet. Al cambiar archivos, sube el número de versión.
-const V = "garaje-v6", FOTOS = "garaje-fotos-v2";
+const V = "garaje-v7", FOTOS = "garaje-fotos-v2";
 const BASE = ["./", "index.html", "estilo.css", "app.js", "datos.js", "config.js", "pegatina.js", "catalogo.json", "manifest.webmanifest", "fonts/rubik-i.woff2", "fonts/rubik.woff2", "vendor/firebase.js", "icons/hueco.svg", "icons/logo-2.webp", "icons/icon-192.png"];
 addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE.map(u => new Request(u, { cache: "reload" })))).then(() => skipWaiting())));
 addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("garaje-") && x !== V && x !== FOTOS).map(x => caches.delete(x)))).then(() => clients.claim())));

@@ -12,10 +12,11 @@ const GENTE = ["Teo", "Nico", "Mamá", "Papá", "Abuela", "Abuelo", "Tita"];
 const I = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const IC = { lupa: I('<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>'), x: I('<path d="M5 5l14 14M19 5 5 19"/>'), atras: I('<path d="M15 4 7 12l8 8"/>'), cor: I('<path d="M12 20S3.5 14.5 3.5 8.800C3.5 4 9.5 3 12 7.5 14.5 3 20.5 4 20.5 8.8 20.5 14.5 12 20 12 20z"/>'), lapiz: I('<path d="M4 20l1-5L16 4l4 4L9 19z"/>'), bandera: I('<path d="M5 21V4h14l-3 4.500L19 13H5"/>'), cam: I('<path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.7"/>'), gal: I('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m4 17 5-5 4 4 3-3 4 4M15.5 9h.01"/>'), ok: I('<path d="m4 12.5 5.5 5.500L20 7"/>') };
 
-const F = { q: "", sec: "", tipo: "", color: "", fav: "", orden: pref.get("orden") || "n" };
+const F = { q: "", sec: "", tipo: "", color: "", fav: "", orden: pref.get("orden") === "az" ? "az" : "nuevo" };
 let cs = [], vista = "garaje", abierta = null, form = null;
 const uno = id => cs.find(c => c.id === id);
-const fondo = c => (COLOR[c.color] || COLOR.azul)[1];
+const contraste = c => (COLOR[c.color] || COLOR.azul)[1]; // para las cartas de Parejas, donde el coche va encima del color
+const fondo = c => c.color === "blanco" ? "#d3ddea" : (COLOR[c.color] || COLOR.azul)[0]; // el mismo color que el filtro
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u00a0/g, " ");
 const srcMini = c => { const f = c.fotos?.[0]; if (!f) return "icons/hueco.svg"; if (!f.startsWith("f-")) return `img/${f}-m.webp`; return /^data:image\/(webp|png|jpeg);base64,/.test(c.mini || "") ? c.mini : "icons/hueco.svg"; };
 const cuadrada = c => c.fotos?.[0]?.startsWith("f-") && !c.pegatina;
@@ -27,20 +28,21 @@ function filtrados() {
   const q = norm(F.q).split(/\s+/).filter(Boolean);
   const r = enGaraje().filter(c => (!F.sec || c.sec === F.sec) && (!F.tipo || c.tipo === F.tipo) && (!F.color || c.color === F.color)
     && (!F.fav || (F.fav === "misterio" ? !c.conf : c["fav" + F.fav]))
-    && q.every(w => norm([c.nombre, c.color, COLOR[c.color]?.[2], TIPO[c.tipo]?.[1], c.serie, c.frase, c.notas, "nº" + c.n, c.n].join(" ")).includes(w)));
-  return r.sort(F.orden === "az" ? (a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }) : F.orden === "nuevo" ? (a, b) => (b.creado || 0) - (a.creado || 0) || b.n - a.n : (a, b) => a.n - b.n);
+    && q.every(w => norm([c.nombre, c.color, COLOR[c.color]?.[2], TIPO[c.tipo]?.[1], c.serie, c.frase, c.notas].join(" ")).includes(w)));
+  return r.sort(F.orden === "az" ? (a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }) : (a, b) => (b.creado || 0) - (a.creado || 0) || a.n - b.n);
 }
-const cromo = c => `<a class="cromo" href="#${c.id}" style="--f:${fondo(c)}">${c.sec === "deseo" ? "" : `<span class="n">${c.n}</span>`}<span class="cs">${!c.conf && c.sec !== "deseo" ? '<span class="cora mis" title="Modelo por confirmar">?</span>' : ""}</span><span class="fig">${mini(c)}<span class="cs">${c.favTeo ? '<span class="cora teo" title="Favorito de Teo">T</span>' : ""}${c.favNico ? '<span class="cora nico" title="Favorito de Nico">N</span>' : ""}</span></span><span class="nom">${esc(c.nombre)}</span></a>`;
+const cromo = c => `<a class="cromo" href="#${c.id}" style="--f:${fondo(c)}"><span class="cs">${!c.conf && c.sec !== "deseo" ? '<span class="cora mis" title="Modelo por confirmar">?</span>' : ""}</span><span class="fig">${mini(c)}<span class="cs">${c.favTeo ? '<span class="cora teo" title="Favorito de Teo">T</span>' : ""}${c.favNico ? '<span class="cora nico" title="Favorito de Nico">N</span>' : ""}</span></span><span class="nom">${esc(c.nombre)}</span></a>`;
 const favs = () => bot("fav", "Teo", "<i>❤️</i>Teo") + bot("fav", "Nico", "<i>💙</i>Nico"), tipos = () => Object.entries(TIPO).map(([k, t]) => bot("tipo", k, `<i>${t[0]}</i>${t[1]}`)).join("");
 const bolas = () => Object.entries(COLOR).map(([k, t]) => `<button class="bola" style="--c:${t[0]}" data-k="color" data-x="${k}" aria-label="${t[2]}" aria-pressed="${F.color === k}"></button>`).join("");
 function pulsa(b) { const k = b.dataset.k; F[k] = F[k] === b.dataset.x ? "" : b.dataset.x; marca(); }
 function marca() { $$("[data-k]").forEach(o => o.setAttribute("aria-pressed", F[o.dataset.k] === o.dataset.x)); lista(); }
 function verFiltros() {
-  dlg.innerHTML = `<h2>Filtros</h2><h3>Favoritos</h3><div class="filtros">${favs()}</div><h3>Tipo</h3><div class="filtros">${tipos()}</div><h3>Color</h3><div class="filtros">${bolas()}</div><h3>Por descubrir</h3><div class="filtros">${bot("fav", "misterio", "<i>🔎</i>Misteriosos")}</div><button class="btn w" id="vF" style="margin-top:22px"></button><button class="btn fan w" id="nF">Quitar filtros</button>`;
+  dlg.innerHTML = `<div class="cabd"><h2>Filtros</h2><button class="ic" id="xF" aria-label="Cerrar">${IC.x}</button></div><h3>Favoritos</h3><div class="filtros">${favs()}</div><h3>Tipo</h3><div class="filtros">${tipos()}</div><h3>Color</h3><div class="filtros">${bolas()}</div><h3>Por descubrir</h3><div class="filtros">${bot("fav", "misterio", "<i>🔎</i>Misteriosos")}</div><button class="btn w" id="vF" style="margin-top:22px"></button><button class="btn fan w" id="nF">Quitar filtros</button>`;
   const cuenta = () => { const n = filtrados().length; $("#vF").textContent = n ? `Ver ${n === 1 ? "1 coche" : n + " coches"}` : "No hay ninguno así"; };
   $$("[data-k]", dlg).forEach(b => b.onclick = () => { pulsa(b); cuenta(); });
   $("#nF").onclick = () => { F.tipo = F.color = F.fav = ""; marca(); cuenta(); };
-  $("#vF").onclick = () => dlg.close(); cuenta(); dlg.showModal(); dlg.scrollTop = 0;
+  $("#vF").onclick = $("#xF").onclick = () => dlg.close();
+  dlg.onclick = e => { if (e.target === dlg && $("#xF")) dlg.close(); }; cuenta(); dlg.showModal(); dlg.scrollTop = 0;
 }
 const chip = (k, v, t) => `<button class="chip" data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
 const bot = (k, v, t) => `<button data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
@@ -51,7 +53,7 @@ function garaje() {
   <div class="fila" id="f1" role="group" aria-label="Sección">${chip("sec", "", `Todos <b>${g.length}</b>`)}${Object.entries(SEC).map(([k, t]) => chip("sec", k, `${t} <b>${cu(k)}</b>`)).join("")}</div></div></div>
   <div class="wrap"><div class="caja"><div class="filtros" role="group" aria-label="Filtros rápidos">${favs()}<span class="ra"></span>${tipos()}</div><button id="bF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M18 6h3M3 12h3M12 12h9M3 18h9M18 18h3"/><circle cx="15" cy="6" r="2.600"/><circle cx="9" cy="12" r="2.600"/><circle cx="15" cy="18" r="2.600"/></svg>Filtros<b hidden></b></button></div>
   <div class="colores"><span>Color:</span><div class="fila">${bolas()}</div></div>
-  <div class="cuenta"><h2 id="cu"></h2><select id="ord" aria-label="Ordenar"><option value="n">Por número</option><option value="az">De la A a la Z</option><option value="nuevo">Últimos añadidos</option></select></div>
+  <div class="cuenta"><h2 id="cu"></h2><select id="ord" aria-label="Ordenar"><option value="nuevo">Últimos</option><option value="az">De la A a la Z</option></select></div>
   <div id="lista"></div></div>`;
   $("#ord").value = F.orden;
   $("#ord").onchange = e => { F.orden = e.target.value; pref.set("orden", F.orden); lista(); };
@@ -92,8 +94,8 @@ async function ficha(id) {
   abierta = id;
   const deseo = c.sec === "deseo", fs = c.fotos || [];
   const fila = (t, v) => v ? `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>` : "";
-  capa.style.setProperty("--f", fondo(c));
-  capa.innerHTML = `<div class="top"><button class="ic" id="ce" aria-label="Volver">${IC.atras}</button>${deseo ? '<span class="placa">Deseo</span>' : `<span class="placa">Nº ${c.n}</span>`}<button class="ic" id="ed" aria-label="Editar">${IC.lapiz}</button></div>
+  capa.style.setProperty("--f", fondo(c)); tema(fondo(c));
+  capa.innerHTML = `<div class="top"><button class="ic" id="ce" aria-label="Volver">${IC.atras}</button>${deseo ? '<span class="placa">Deseo</span>' : ""}<button class="ic" id="ed" aria-label="Editar">${IC.lapiz}</button></div>
   <div class="ficha"><div class="carr" tabindex="0" aria-label="Fotos">${(fs.length ? fs : [""]).map((f, i) => `<div><img data-f="${esc(f)}" alt="${esc(c.nombre)}, foto ${i + 1}" ${f ? "" : 'src="icons/hueco.svg"'}></div>`).join("")}</div>
   ${fs.length > 1 ? `<div class="minis">${fs.map((f, i) => `<button data-i="${i}" aria-label="Foto ${i + 1}" aria-pressed="${i === k0}"><img data-f="${esc(f)}" alt=""></button>`).join("")}</div>` : ""}
   <h2 class="tit">${esc(c.nombre)}</h2>
@@ -113,10 +115,11 @@ async function ficha(id) {
   $("#ce").onclick = volver; $("#ed").onclick = $("#ed2").onclick = () => abrirForm(c);
   $$(".quiere button").forEach(b => b.onclick = () => { const k = "fav" + b.dataset.p; if (!c[k]) confeti(30); D.guardar(c.id, { [k]: !c[k] }); });
   $("#yaS") && ($("#yaS").onclick = () => abrirForm(c, { conf: true }));
-  $("#ya") && ($("#ya").onclick = () => { D.guardar(c.id, { sec: "hw", n: D.siguienteNumero() }); confeti(140); aviso("¡Al garaje! 🎉"); });
+  $("#ya") && ($("#ya").onclick = () => { D.guardar(c.id, { sec: "hw", n: D.siguienteNumero(), creado: Date.now() }); confeti(140); aviso("¡Al garaje! 🎉"); });
   $("#co") && ($("#co").onclick = () => { volver(); setTimeout(() => { location.hash = "jugar"; setTimeout(() => elegir(c), 60); }, 60); });
 }
-function cerrarCapa() { abierta = null; form = null; capa.classList.remove("on"); capa.innerHTML = ""; document.body.style.overflow = ""; }
+function cerrarCapa() { tema("#0b57d0"); abierta = null; form = null; capa.classList.remove("on"); capa.innerHTML = ""; document.body.style.overflow = ""; }
+const tema = c => $("meta[name=theme-color]").content = c;
 let previa = "garaje";
 function volver() { location.hash = previa; }
 
@@ -125,7 +128,7 @@ function abrirForm(c, pre = {}) {
   const nuevo = !c, v = { nombre: "", sec: "hw", color: "", tipo: "", serie: "", frase: "", dueno: "", regalo: "", notas: "", conf: nuevo, fotos: [], ...(c || {}), ...pre };
   form = { v, id: c?.id, fotos: (v.fotos || []).map(f => ({ id: f })), ocupadas: 0 };
   const y = form;
-  capa.style.setProperty("--f", "#fff");
+  capa.style.setProperty("--f", "#fff"); tema("#ffffff");
   const ch = (k, x, t) => `<button type="button" class="chip" data-c="${k}" data-x="${x}" aria-pressed="${(v[k] || "") === x}">${t}</button>`;
   capa.innerHTML = `<form class="form" novalidate><div class="top"><button type="button" class="ic" id="ce" aria-label="Cancelar" style="background:#e8ecfb">${IC.x}</button><h2>${nuevo ? (v.sec === "deseo" ? "Nuevo deseo" : "Coche nuevo") : "Editar"}</h2><span style="width:48px"></span></div><div class="ficha">
   <span class="l" style="margin-top:8px">Fotos</span><div class="fotos" id="fs"></div>
@@ -167,10 +170,11 @@ function abrirForm(c, pre = {}) {
       if (p?.startsWith("f-")) { const m = await D.miniFoto(p); x.mini = m.mini; x.pegatina = m.pegatina; }
       if (c) x.top = x.fotos.join() === (c.fotos || []).join() ? c.top || 0 : 0;
       let id = c?.id;
+      const total = enGaraje().length + 1;
       if (nuevo) { id = "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); x.creado = Date.now(); x.por = pref.get("quien") || ""; x.top = 0; }
       if (x.sec !== "deseo" && !c?.n) x.n = D.siguienteNumero();
       form = null; await D.guardar(id, x);
-      if (nuevo) { confeti(140); aviso(x.sec === "deseo" ? "Apuntado en Deseos" : `¡Nuevo coche! Es el nº ${x.n}`); abierta = null; if (location.hash === "#" + id) ficha(id); else location.hash = id; }
+      if (nuevo) { confeti(140); aviso(x.sec === "deseo" ? "Apuntado en Deseos" : `¡Nuevo coche! Ya tenéis ${total}`); abierta = null; if (location.hash === "#" + id) ficha(id); else location.hash = id; }
       else { aviso("Guardado"); abierta = null; ficha(id); }
     } catch (e) { console.error(e); y.guardando = false; form = y; $("#gu").disabled = false; er("No se ha podido guardar. Inténtalo otra vez."); }
   };
@@ -248,7 +252,7 @@ function parejas() {
     const bs = $$(".memo button", main), tapa = i => { bs[i].className = ""; bs[i].textContent = "?"; bs[i].setAttribute("aria-label", `Carta ${i + 1}`); };
     bs.forEach((b, i) => b.onclick = () => {
       if (b.classList.contains("v") || ab.length === 2) return;
-      b.className = "v"; b.style.setProperty("--f", fondo(ct[i])); b.innerHTML = mini(ct[i]).replace('loading="lazy"', ""); b.setAttribute("aria-label", ct[i].nombre); ab.push(i);
+      b.className = "v"; b.style.setProperty("--f", contraste(ct[i])); b.innerHTML = mini(ct[i]).replace('loading="lazy"', ""); b.setAttribute("aria-label", ct[i].nombre); ab.push(i);
       if (ab.length < 2) return; $("#ti").textContent = ++tir === 1 ? "1 intento" : `${tir} intentos`;
       if (ct[ab[0]] === ct[ab[1]]) { ab.forEach(k => bs[k].classList.add("ok")); ab = []; if (++ok === n) { confeti(180); $("#ga").innerHTML = '<div class="vacio"><h2>¡Todas encontradas!</h2><button class="btn sol" id="ot">Otra vez</button></div>'; $("#ot").onclick = nueva; } }
       else tiempo = setTimeout(() => { ab.forEach(tapa); ab = []; }, 1000);
@@ -312,7 +316,7 @@ let hecho = false;
 D.alFallar(e => { console.error(e); aviso("No se ha podido subir el cambio. Revisa el código de la familia."); });
 D.iniciar(() => {
   cs = D.coches();
-  if (!hecho) { hecho = true; const l = ["c052", "c055", "c001", "c035", "c057", "c023", "c063", "c082", "c047", "c058"].map(uno).filter(Boolean).map(c => `<img src="${srcMini(c)}" alt="">`).join(""); $("#desfile").innerHTML = l + l; ruta(); pintaYo(); return; }
+  if (!hecho) { hecho = true; const l = ["c052", "c055", "c001", "c035", "c057", "c023", "c063", "c082", "c047", "c058"].map(c => `<img src="img/${c}-d.webp" alt="">`).join(""); $("#desfile").innerHTML = l + l; ruta(); pintaYo(); return; }
   if (vista === "garaje") { const g = enGaraje(); $$("#f1 .chip b").forEach((b, i) => b.textContent = i ? g.filter(c => c.sec === Object.keys(SEC)[i - 1]).length : g.length); lista(); } else if (vista === "deseos") deseos();
   if (abierta && !form) uno(abierta) ? ficha(abierta) : volver();
 }, pedirCodigo).catch(e => { console.error(e); main.innerHTML = '<div class="wrap"><div class="vacio"><h2>¡Pinchazo!</h2><p>No se ha podido cargar el catálogo. Comprueba internet y vuelve a abrir la app.</p></div></div>'; });
