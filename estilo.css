@@ -15,14 +15,14 @@ img{display:block;max-width:100%}
 
 /* cabecera */
 #cab{position:relative;padding:calc(18px + var(--st)) 16px 0;text-align:center;overflow:hidden;background:linear-gradient(var(--azul) var(--st),#0b57d000 calc(var(--st) + 110px)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180'%3E%3Cg transform='rotate(-8) skewX(-14)'%3E%3Cpath d='M-10 40h24v24h-24zM-10 88h24v24h-24zM-10 136h24v24h-24zM14 64h24v24h-24zM14 112h24v24h-24zM38 40h24v24h-24zM38 88h24v24h-24zM38 136h24v24h-24zM62 64h24v24h-24zM62 112h24v24h-24zM86 40h24v24h-24zM86 88h24v24h-24zM86 136h24v24h-24zM110 64h24v24h-24zM110 112h24v24h-24z' fill='%233aa0ff' opacity='.42'/%3E%3C/g%3E%3Cpath d='M-10 172 150 128 60 160 130 152-10 184z' fill='%23ffd21f'/%3E%3Cpath d='M-10 158 96 128 20 154z' fill='%23ff8a1f' opacity='.9'/%3E%3C/svg%3E") left bottom/auto 180px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 180'%3E%3Cg transform='rotate(-8) skewX(-14)'%3E%3Cpath d='M205 42h24v24h-24zM205 90h24v24h-24zM229 66h24v24h-24zM229 114h24v24h-24zM253 42h24v24h-24zM253 90h24v24h-24zM277 66h24v24h-24zM277 114h24v24h-24zM301 42h24v24h-24zM301 90h24v24h-24zM325 66h24v24h-24zM325 114h24v24h-24z' fill='%233aa0ff' opacity='.3'/%3E%3C/g%3E%3Cpath d='M310 100 170 146 250 128 190 152 310 122z' fill='%23ffd21f'/%3E%3Cpath d='M310 138 150 178 230 172 310 166z' fill='%23ff7a1a'/%3E%3C/svg%3E") right bottom/auto 180px no-repeat,linear-gradient(115deg,#0186f9,#015bd4 38%,var(--azul) 70%)}
-body[data-v=deseos] #cab{padding-bottom:40px}
-body[data-v=deseos] #cab:after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(#ecf3fd00,var(--claro))}
+body:not([data-v=garaje]) #cab{padding-bottom:40px}
+body:not([data-v=garaje]) #cab:after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(#ecf3fd00,var(--claro))}
 
 #cab h1 img{position:relative;z-index:1;width:min(86%,500px);height:auto;margin:auto}
 .yo{position:absolute;z-index:3;right:10px;top:calc(10px + var(--st));width:46px;height:46px;border-radius:50%;background:#fff;color:var(--tinta);font:italic 900 22px Rubik,sans-serif;display:grid;place-items:center;box-shadow:0 3px 0 #071a5e66}
 .pista{position:relative;height:94px;margin:0 -16px}
 .pista:before{content:"";position:absolute;inset:auto 0 0;height:46px;background:linear-gradient(90deg,transparent 0 calc(100% - 3px),#a83a00 0) 0 0/240px 100%,linear-gradient(#ffb27a 0 3px,#ff7f2e 3px 9px,#c94800 9px 12px,#f05f0c 12px 21px,#ff7a22 21px 24px,#e85a08 24px 33px,#ff9a55 33px 36px,#ff6a13 36px 42px,#a83a00 42px);box-shadow:0 6px 0 #0b22804d}
-body[data-v=deseos] .pista{display:none}
+body:not([data-v=garaje]) .pista{display:none}
 .desfile{position:absolute;bottom:19px;left:0;display:flex;gap:44px;align-items:flex-end;width:max-content;animation:rueda 46s linear infinite}
 .desfile img{height:auto;width:112px;padding-bottom:3px;background:radial-gradient(closest-side,#3d1200d9,#3d120000) 50% 100%/96% 15px no-repeat}
 @keyframes rueda{to{transform:translateX(-50%)}}
@@ -59,8 +59,8 @@ main{position:relative;z-index:0}
 #bF b{position:absolute;right:12px;top:6px;min-width:20px;height:20px;border-radius:10px;background:#d81b2a;color:#fff;font-size:12px;line-height:20px}
 .colores{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:700}
 .colores .fila{flex:1;gap:9px;padding:10px 16px 10px 6px;margin:0 -16px 0 0}
-.cabd{position:sticky;top:-24px;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#fff;margin:-24px -24px 0;padding:14px 14px 8px 24px}
-.cabd h2{margin:0}
+.cabd{position:sticky;top:-24px;z-index:2;display:flex;justify-content:space-between;align-items:center;background:#fff;margin:-24px -24px 6px;padding:14px 14px 6px 24px;gap:10px}
+.cabd h2{margin:0;font-size:25px}
 .cabd .ic{background:#e0ecfc;border-radius:50%}
 dialog .filtros{display:flex;flex-wrap:wrap;gap:8px}
 dialog h3{font-size:19px;margin:18px 0 9px}
@@ -75,6 +75,7 @@ dialog h3{font-size:19px;margin:18px 0 9px}
 .cromo .fig{position:relative;flex:1;display:grid;place-items:end center;padding:28px 4px 4px;min-height:140px}
 .cromo .fig img{max-height:108px;width:auto}
 .cromo .fig img:not(.foto){padding-bottom:4px;background:radial-gradient(closest-side,#071a5e59,#071a5e00) 50% 100%/88% 13px no-repeat}
+.juego .peg,.memo .peg,#carrera .peg{filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff)}
 .foto{border:5px solid #fff;border-radius:16px}
 .cromo .nom{font-weight:800;font-size:15px;line-height:1.2;overflow-wrap:anywhere;padding:3px 8px 8px;min-height:46px;display:grid;align-content:center;text-align:center}
 .cromo .cs{position:absolute;right:5px;top:5px;display:flex}

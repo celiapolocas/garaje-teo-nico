@@ -20,7 +20,8 @@ const fondo = c => c.color === "blanco" ? "#d3ddea" : (COLOR[c.color] || COLOR.a
 const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u00a0/g, " ");
 const srcMini = c => { const f = c.fotos?.[0]; if (!f) return "icons/hueco.svg"; if (!f.startsWith("f-")) return `img/${f}-m.webp`; return /^data:image\/(webp|png|jpeg);base64,/.test(c.mini || "") ? c.mini : "icons/hueco.svg"; };
 const cuadrada = c => c.fotos?.[0]?.startsWith("f-") && !c.pegatina;
-const mini = (c, x = "") => `<img src="${esc(srcMini(c))}" alt="${esc(c.nombre)}" loading="lazy" decoding="async" class="${cuadrada(c) ? "foto" : ""}" ${x}>`;
+const limpia = c => c.fotos?.[0] === c.id + "-1" ? `img/${c.id}-d.webp` : srcMini(c); // sin borde blanco, para las tarjetas
+const mini = (c, x = "", src = srcMini(c)) => `<img src="${esc(src)}" alt="${esc(c.nombre)}" loading="lazy" decoding="async" class="${cuadrada(c) ? "foto" : c.fotos?.[0]?.startsWith("f-") ? "peg" : ""}" ${x}>`;
 
 /* ---------- vistas ---------- */
 const enGaraje = () => cs.filter(c => c.sec !== "deseo");
@@ -31,18 +32,20 @@ function filtrados() {
     && q.every(w => norm([c.nombre, c.color, COLOR[c.color]?.[2], TIPO[c.tipo]?.[1], c.serie, c.frase, c.notas].join(" ")).includes(w)));
   return r.sort(F.orden === "az" ? (a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }) : (a, b) => (b.creado || 0) - (a.creado || 0) || a.n - b.n);
 }
-const cromo = c => `<a class="cromo" href="#${c.id}" style="--f:${fondo(c)}"><span class="cs">${!c.conf && c.sec !== "deseo" ? '<span class="cora mis" title="Modelo por confirmar">?</span>' : ""}</span><span class="fig">${mini(c)}<span class="cs">${c.favTeo ? '<span class="cora teo" title="Favorito de Teo">T</span>' : ""}${c.favNico ? '<span class="cora nico" title="Favorito de Nico">N</span>' : ""}</span></span><span class="nom">${esc(c.nombre)}</span></a>`;
+const cromo = c => `<a class="cromo" href="#${c.id}" style="--f:${fondo(c)}"><span class="cs">${!c.conf && c.sec !== "deseo" ? '<span class="cora mis" title="Modelo por confirmar">?</span>' : ""}</span><span class="fig">${mini(c, "", limpia(c))}<span class="cs">${c.favTeo ? '<span class="cora teo" title="Favorito de Teo">T</span>' : ""}${c.favNico ? '<span class="cora nico" title="Favorito de Nico">N</span>' : ""}</span></span><span class="nom">${esc(c.nombre)}</span></a>`;
 const favs = () => bot("fav", "Teo", "<i>❤️</i>Teo") + bot("fav", "Nico", "<i>💙</i>Nico"), tipos = () => Object.entries(TIPO).map(([k, t]) => bot("tipo", k, `<i>${t[0]}</i>${t[1]}`)).join("");
 const bolas = () => Object.entries(COLOR).map(([k, t]) => `<button class="bola" style="--c:${t[0]}" data-k="color" data-x="${k}" aria-label="${t[2]}" aria-pressed="${F.color === k}"></button>`).join("");
 function pulsa(b) { const k = b.dataset.k; F[k] = F[k] === b.dataset.x ? "" : b.dataset.x; marca(); }
 function marca() { $$("[data-k]").forEach(o => o.setAttribute("aria-pressed", F[o.dataset.k] === o.dataset.x)); lista(); }
+const cabd = t => `<div class="cabd"><h2>${t}</h2><button type="button" class="ic" id="xD" aria-label="Cerrar">${IC.x}</button></div>`;
+// Tocar fuera cierra igual que la X, menos en el código, para no salir sin querer
+dlg.addEventListener("click", e => { if (e.target === dlg && !$("#cod")) $("#xD")?.click(); });
 function verFiltros() {
-  dlg.innerHTML = `<div class="cabd"><h2>Filtros</h2><button class="ic" id="xF" aria-label="Cerrar">${IC.x}</button></div><h3>Favoritos</h3><div class="filtros">${favs()}</div><h3>Tipo</h3><div class="filtros">${tipos()}</div><h3>Color</h3><div class="filtros">${bolas()}</div><h3>Por descubrir</h3><div class="filtros">${bot("fav", "misterio", "<i>🔎</i>Misteriosos")}</div><button class="btn w" id="vF" style="margin-top:22px"></button><button class="btn fan w" id="nF">Quitar filtros</button>`;
+  dlg.innerHTML = `${cabd("Filtros")}<h3>Favoritos</h3><div class="filtros">${favs()}</div><h3>Tipo</h3><div class="filtros">${tipos()}</div><h3>Color</h3><div class="filtros">${bolas()}</div><h3>Por descubrir</h3><div class="filtros">${bot("fav", "misterio", "<i>🔎</i>Misteriosos")}</div><button class="btn w" id="vF" style="margin-top:22px"></button><button class="btn fan w" id="nF">Quitar filtros</button>`;
   const cuenta = () => { const n = filtrados().length; $("#vF").textContent = n ? `Ver ${n === 1 ? "1 coche" : n + " coches"}` : "No hay ninguno así"; };
   $$("[data-k]", dlg).forEach(b => b.onclick = () => { pulsa(b); cuenta(); });
   $("#nF").onclick = () => { F.tipo = F.color = F.fav = ""; marca(); cuenta(); };
-  $("#vF").onclick = $("#xF").onclick = () => dlg.close();
-  dlg.onclick = e => { if (e.target === dlg && $("#xF")) dlg.close(); }; cuenta(); dlg.showModal(); dlg.scrollTop = 0;
+  $("#vF").onclick = $("#xD").onclick = () => dlg.close(); cuenta(); dlg.showModal(); dlg.scrollTop = 0;
 }
 const chip = (k, v, t) => `<button class="chip" data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
 const bot = (k, v, t) => `<button data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
@@ -263,21 +266,21 @@ function parejas() {
 
 /* ---------- avisos, ajustes ---------- */
 let tAv; function aviso(t, b, f) { const z = $("#toast"); z.textContent = t; if (b) { const k = document.createElement("button"); k.textContent = b; k.onclick = () => { f(); z.classList.remove("on"); }; z.append(k); } z.classList.add("on"); clearTimeout(tAv); tAv = setTimeout(() => z.classList.remove("on"), b ? 7000 : 3000); }
-function preguntar(t, p, b, f) { dlg.innerHTML = `<h2></h2><p></p><button class="btn w" id="si"></button><button class="btn fan w" id="no">Cancelar</button>`; $("h2", dlg).textContent = t; $("p", dlg).textContent = p; $("#si").textContent = b; $("#si").onclick = () => { dlg.close(); f(); }; $("#no").onclick = () => dlg.close(); dlg.showModal(); }
+function preguntar(t, p, b, f) { dlg.innerHTML = `${cabd("")}<p></p><button class="btn w" id="si"></button><button class="btn fan w" id="no">Cancelar</button>`; $("h2", dlg).textContent = t; $("p", dlg).textContent = p; $("#si").textContent = b; $("#si").onclick = () => { dlg.close(); f(); }; $("#no").onclick = $("#xD").onclick = () => dlg.close(); dlg.showModal(); }
 let instalar; addEventListener("beforeinstallprompt", e => { e.preventDefault(); instalar = e; });
 const pintaYo = () => $("#btnYo").textContent = (pref.get("quien") || "?")[0];
 function ajustes(primera) {
   const q = pref.get("quien"), ios = /iPhone|iPad/.test(navigator.userAgent), puesta = matchMedia("(display-mode:standalone)").matches || navigator.standalone;
-  dlg.innerHTML = `<h2>¿Quién eres?</h2><p>Así sabremos quién añade cada coche.</p><div class="ops form" style="min-height:0">${GENTE.map(g => `<button class="chip" data-g="${g}" aria-pressed="${g === q}">${g}</button>`).join("")}</div>
+  dlg.innerHTML = `${cabd("¿Quién eres?")}<p>Así sabremos quién añade cada coche.</p><div class="ops form" style="min-height:0">${GENTE.map(g => `<button class="chip" data-g="${g}" aria-pressed="${g === q}">${g}</button>`).join("")}</div>
   ${puesta ? "" : `<h2 style="margin-top:26px">Instalar en el móvil</h2>${ios ? "<p>En Safari, toca Compartir y después «Añadir a pantalla de inicio».</p>" : instalar ? '<button class="btn tin w" id="ins">Instalar la app</button>' : "<p>En Android, abre el menú de Chrome y toca «Instalar aplicación». En iPhone, en Safari: Compartir y «Añadir a pantalla de inicio».</p>"}`}
   ${D.compartido ? "" : '<p class="nota" style="margin-top:22px">Modo de prueba: los cambios se guardan solo en este móvil.</p>'}<button class="btn w" id="li">Listo</button>`;
   $$("[data-g]", dlg).forEach(b => b.onclick = () => { pref.set("quien", b.dataset.g); pintaYo(); $$("[data-g]", dlg).forEach(o => o.setAttribute("aria-pressed", o === b)); });
   $("#ins") && ($("#ins").onclick = () => { instalar.prompt(); instalar = null; });
-  $("#li").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal();
+  $("#li").onclick = $("#xD").onclick = () => dlg.close(); if (!dlg.open) dlg.showModal();
 }
 function pedirCodigo() {
-  dlg.innerHTML = `<form id="fc"><h2>Código de la familia</h2><p>Escríbelo una vez y este móvil se acordará.</p><input type="password" id="cod" aria-label="Código de la familia" autocomplete="current-password" required><p class="err" id="ec" hidden></p><button class="btn w">Entrar</button><button type="button" class="btn fan w" id="mir">Solo mirar los coches de siempre</button></form>`;
-  $("#mir").onclick = () => { $("#cod").value = ""; dlg.close(); };
+  dlg.innerHTML = `<form id="fc">${cabd("Código de la familia")}<p>Escríbelo una vez y este móvil se acordará.</p><input type="password" id="cod" aria-label="Código de la familia" autocomplete="current-password" required autofocus><p class="err" id="ec" hidden></p><button class="btn w">Entrar</button><button type="button" class="btn fan w" id="mir">Solo mirar los coches de siempre</button></form>`;
+  $("#mir").onclick = $("#xD").onclick = () => { $("#cod").value = ""; dlg.close(); };
   $("#fc").onsubmit = async e => {
     e.preventDefault();
     try { await D.entrar($("#cod").value); $("#cod").value = ""; dlg.close(); confeti(80); if (!pref.get("quien")) ajustes(); }

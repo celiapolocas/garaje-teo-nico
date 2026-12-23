@@ -68,12 +68,11 @@ function cuadrada(im, b) {
 }
 function pegatina(src, m) {
   const N = 320, mc = lienzo(N, N), g = mc.getContext("2d"), d = g.createImageData(N, N);
-  for (let i = 0; i < N * N; i++) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255; d.data[i * 4 + 3] = Math.max(0, Math.min(1, (m[i] - .25) / .5)) * 255; }
+  for (let i = 0; i < N * N; i++) { d.data[i * 4] = d.data[i * 4 + 1] = d.data[i * 4 + 2] = 255; d.data[i * 4 + 3] = Math.max(0, Math.min(1, (m[i] - .4) / .45)) * 255; }
   g.putImageData(d, 0, 0);
   const P = 30, W = src.width, H = src.height, coche = lienzo(W + 2 * P, H + 2 * P), q = coche.getContext("2d");
   q.drawImage(src, P, P); q.globalCompositeOperation = "destination-in"; q.imageSmoothingQuality = "high"; q.drawImage(mc, P, P, W, H);
-  const o = lienzo(coche.width, coche.height), z = o.getContext("2d"), r = Math.max(7, Math.max(W, H) * .016);
-  for (let a = 0; a < 28; a++) z.drawImage(mc, P + Math.cos(a / 14 * Math.PI) * r, P + Math.sin(a / 14 * Math.PI) * r, W, H);
+  const o = lienzo(coche.width, coche.height), z = o.getContext("2d");
   z.drawImage(coche, 0, 0);
   const px = z.getImageData(0, 0, o.width, o.height).data; let x0 = o.width, y0 = o.height, x1 = 0, y1 = 0;
   for (let y = 0; y < o.height; y += 2) for (let x = 0; x < o.width; x += 2) if (px[(y * o.width + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
