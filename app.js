@@ -31,13 +31,13 @@ function filtrados() {
   return r.sort(F.orden === "az" ? (a, b) => a.nombre.localeCompare(b.nombre, "es", { numeric: true }) : F.orden === "nuevo" ? (a, b) => (b.creado || 0) - (a.creado || 0) || b.n - a.n : (a, b) => a.n - b.n);
 }
 const cromo = c => `<a class="cromo" href="#${c.id}" style="--f:${fondo(c)}">${c.sec === "deseo" ? "" : `<span class="n">${c.n}</span>`}<span class="cs">${!c.conf && c.sec !== "deseo" ? '<span class="cora mis" title="Modelo por confirmar">?</span>' : ""}</span><span class="fig">${mini(c)}<span class="cs">${c.favTeo ? '<span class="cora teo" title="Favorito de Teo">T</span>' : ""}${c.favNico ? '<span class="cora nico" title="Favorito de Nico">N</span>' : ""}</span></span><span class="nom">${esc(c.nombre)}</span></a>`;
-const chip = (k, v, t) => `<button class="chip" data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
+const bot = (k, v, t) => `<button data-k="${k}" data-x="${v}" aria-pressed="${F[k] === v}">${t}</button>`;
 
 function garaje() {
   const g = enGaraje(), cu = s => g.filter(c => c.sec === s).length;
   main.innerHTML = `<div class="barra"><div class="wrap"><label class="busca">${IC.lupa}<input id="q" type="search" placeholder="Buscar un coche" aria-label="Buscar un coche" value="${esc(F.q)}" enterkeyhint="search" autocomplete="off"></label>
-  <div class="fila" id="f1">${chip("sec", "", `Todos <b>${g.length}</b>`)}${Object.entries(SEC).map(([k, t]) => chip("sec", k, `${t} <b>${cu(k)}</b>`)).join("")}</div></div></div>
-  <div class="wrap"><div class="fila">${chip("fav", "Teo", "❤️ Teo")}${chip("fav", "Nico", "💙 Nico")}${Object.entries(TIPO).map(([k, t]) => chip("tipo", k, `<i>${t[0]}</i>${t[1]}`)).join("")}${chip("fav", "misterio", "🔎 Misteriosos")}</div>
+  <div class="secs" role="group" aria-label="Sección">${bot("sec", "", `<b>${g.length}</b>Todos`)}${Object.entries(SEC).map(([k, t]) => bot("sec", k, `<b>${cu(k)}</b>${t}`)).join("")}</div></div></div>
+  <div class="wrap"><div class="fila filtros" role="group" aria-label="Filtros">${bot("fav", "Teo", "<i>❤️</i>Teo")}${bot("fav", "Nico", "<i>💙</i>Nico")}${Object.entries(TIPO).map(([k, t]) => bot("tipo", k, `<i>${t[0]}</i>${t[1]}`)).join("")}${bot("fav", "misterio", "<i>🔎</i>Misteriosos")}</div>
   <div class="fila">${Object.entries(COLOR).map(([k, t]) => `<button class="bola" style="--c:${t[0]}" data-k="color" data-x="${k}" aria-label="${t[2]}" aria-pressed="${F.color === k}"></button>`).join("")}</div>
   <div class="cuenta"><h2 id="cu"></h2><select id="ord" aria-label="Ordenar"><option value="n">Por número</option><option value="az">De la A a la Z</option><option value="nuevo">Últimos añadidos</option></select></div>
   <div id="lista"></div></div>`;
