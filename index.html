@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Catálogo de Hot Wheels de Teo y Nico</title>
+<meta name="claude:search" content="Catálogo familiar de coches de juguete Hot Wheels y extras. Los coches salen como pegatinas y en la ficha de cada uno se ven sus fotos cuadradas, se añaden y editan coches, se marcan favoritos, se guarda una lista de deseos y se juega a carreras y parejas. Fondo azul cobalto con pista naranja.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c38d8">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Teo y Nico">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header id="cab">
+  <button class="yo" id="btnYo" aria-label="Ajustes"></button>
+  <h1><img src="icons/logo.webp" width="900" height="583" alt="Catálogo de Hot Wheels de Teo y Nico"></h1>
+  <div class="pista" aria-hidden="true"><div class="desfile" id="desfile"></div></div>
+</header>
+<main id="main"></main>
+<nav id="nav" aria-label="Secciones">
+  <a href="#garaje" data-v="garaje"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M7 20v-6h10v6M7 17h10"/></svg>Garaje</a>
+  <a href="#deseos" data-v="deseos"><svg viewBox="0 0 24 24"><path d="M4 10h16v10H4zM3 6.500h18V10H3zM12 6.500V20M12 6.500C9 6.5 7 5.5 7.5 4S11 3.5 12 6.500c1-3 4-4 4.5-2.500S15 6.5 12 6.500z"/></svg>Deseos</a>
+  <button id="btnMas" aria-label="Añadir un coche"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+  <a href="#jugar" data-v="jugar"><svg viewBox="0 0 24 24"><path d="M5 21V4h14l-3 4.500L19 13H5"/></svg>Jugar</a>
+  <button id="btnSor"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.500h.01M15.5 15.500h.01M12 12h.01M15.5 8.500h.01M8.5 15.500h.01" stroke-width="3"/></svg>Sorpresa</button>
+</nav>
+<div id="capa"></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<canvas id="conf" aria-hidden="true"></canvas>
+<script type="module" src="app.js"></script>
+</body>
+</html>

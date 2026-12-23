@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Solo entra quien haya puesto el código de la familia
+    function familia() {
+      return request.auth != null && request.auth.token.email == 'familia@teoynico.example';
+    }
+    match /coches/{id} { allow read, create, update: if familia(); }
+    match /fotos/{id}  { allow read, create: if familia(); }
+  }
+}
