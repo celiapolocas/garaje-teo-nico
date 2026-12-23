@@ -262,10 +262,10 @@ function ajustes(primera) {
 }
 function pedirCodigo() {
   dlg.innerHTML = `<form id="fc"><h2>Código de la familia</h2><p>Escríbelo una vez y este móvil se acordará.</p><input type="password" id="cod" aria-label="Código de la familia" autocomplete="current-password" required><p class="err" id="ec" hidden></p><button class="btn w">Entrar</button><button type="button" class="btn fan w" id="mir">Solo mirar los coches de siempre</button></form>`;
-  $("#mir").onclick = () => dlg.close();
+  $("#mir").onclick = () => { $("#cod").value = ""; dlg.close(); };
   $("#fc").onsubmit = async e => {
     e.preventDefault();
-    try { await D.entrar($("#cod").value); dlg.close(); confeti(80); if (!pref.get("quien")) ajustes(); }
+    try { await D.entrar($("#cod").value); $("#cod").value = ""; dlg.close(); confeti(80); if (!pref.get("quien")) ajustes(); }
     catch (x) { $("#ec").hidden = false; $("#ec").textContent = x.code === "auth/network-request-failed" ? "No hay internet. Prueba en un rato." : x.code === "auth/too-many-requests" ? "Demasiados intentos. Espera unos minutos." : "Ese no es el código. Prueba otra vez."; }
   };
   if (!dlg.open) dlg.showModal();
